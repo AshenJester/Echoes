@@ -1,42 +1,401 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fbfaf6"><meta name="description" content="ECHOS — Explorez les monuments des 24 gouvernorats de Tunisie et partagez vos expériences.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="ECHOS — Explorez les monuments des 24 gouvernorats de Tunisie et partagez vos expériences.">
   <title>ECHOS — Patrimoine vivant de Tunisie</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Polices et bibliothèque cartographique -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
-  <link rel="icon" type="image/png" href="assets/icons/icon-192.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Icônes, feuille de style et manifeste PWA -->
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">E</span><span>ECHOS<small>THE TUNISIAN HERITAGE</small></span></a>
-  <nav class="main-nav"><a class="active" href="#home">Découvrir</a><a href="#explore">Monuments</a><a href="#community">Communauté</a><a href="#map">Carte</a></nav>
-  <div class="top-actions"><button class="icon-btn" id="themeToggle" aria-label="Changer le thème">☼</button><button class="login-btn" id="authOpen">Se connecter</button><button class="avatar hidden" id="profileBtn" title="Compte">?</button></div>
-</header>
-<noscript><p style="padding:20px;text-align:center">ECHOS a besoin de JavaScript pour afficher le patrimoine tunisien.</p></noscript>
-<main>
-  <section class="hero" id="home"><div class="hero-copy"><div class="eyebrow"><span></span> UNE TERRE, MILLE HISTOIRES</div><h1>La Tunisie se<br><em>raconte ici.</em></h1><p>Des cités antiques aux villages de pierre, explorez les 24 gouvernorats et partagez les lieux qui vous ont marqué.</p><div class="hero-buttons"><a class="primary-btn" href="#explore">Explorer le patrimoine <span>↗</span></a><a class="text-btn" href="#community">Rejoindre la communauté</a></div><div class="hero-stats"><div><strong id="govCount">24</strong><span>gouvernorats</span></div><div><strong id="monumentCount">48+</strong><span>lieux à découvrir</span></div><div><strong id="postCount">0</strong><span>récits partagés</span></div></div></div>
-    <div class="hero-art"><div class="hero-photo" id="heroPhoto" role="group" aria-label="Photos du patrimoine tunisien"><div class="hero-slides" id="heroSlides"></div><div class="hero-place" id="heroPlace" hidden></div><div class="hero-foot"><div class="hero-dots" id="heroDots"></div><a class="hero-credit" id="heroCredit" href="#" target="_blank" rel="noopener" hidden></a></div></div><div class="photo-caption"><span class="caption-dot"></span><div><b>Le patrimoine est vivant.</b><small>Il continue avec vos histoires.</small></div><span class="caption-arrow">↗</span></div><div class="hero-stamp">TUNISIA<br><b>36° 48′ N</b></div></div>
-  </section>
-  <section class="discovery-strip"><div><span class="strip-icon">✳</span><span>Explorez par région</span></div><div class="gov-chips" id="quickGovs"><span class="muted">Chargement des régions…</span></div></section>
-  <section class="section best-section" id="bestPlaces"><div class="section-heading"><div><div class="eyebrow">LES COUPS DE CŒUR</div><h2>Les mieux <em>notés.</em></h2><p>Les lieux les plus appréciés selon les notes de la communauté.</p></div></div><div class="best-grid" id="bestGrid"><div class="loading-card">Calcul des recommandations…</div></div></section>
-  <section class="section" id="explore"><div class="section-heading"><div><div class="eyebrow">LE GUIDE DU PATRIMOINE</div><h2>Des lieux, des <em>histoires.</em></h2><p>Parcourez les monuments et sites remarquables de chaque gouvernorat.</p></div><div class="explore-controls"><label class="search-box">⌕ <input id="searchInput" type="search" placeholder="Rechercher un lieu…"></label><select id="govFilter" aria-label="Filtrer par gouvernorat"><option value="all">Tous les gouvernorats</option></select></div></div>
-    <div class="region-nav" id="regionNav" aria-label="Navigation des gouvernorats"></div><div class="add-monument-row"><div><b>Un lieu manque à la carte ?</b><span>Ajoutez un monument et placez-le sur la carte.</span></div><button class="outline-btn" id="addMonumentOpen">＋ Ajouter un monument</button></div><div class="monument-grid" id="monumentGrid"><div class="loading-card">Chargement des monuments…</div></div><button class="load-more" id="loadMore">Voir plus de monuments ↓</button>
-  </section>
-  <section class="map-section" id="map"><div class="map-copy"><div class="eyebrow">DU NORD AU SUD</div><h2>La Tunisie,<br><em>à portée de carte.</em></h2><p>Repérez les sites, préparez votre prochaine escapade et découvrez ce qui se trouve autour de vous.</p><a class="primary-btn" href="https://www.openstreetmap.org/#map=6/33.9/9.6" target="_blank" rel="noopener">Ouvrir la carte complète ↗</a></div><div class="map-frame"><div id="mapCanvas" role="application" aria-label="Carte interactive de Tunisie"></div><div class="map-label"><span>⌖</span> TUNISIA · HERITAGE MAP</div><button class="map-reset" id="mapReset" type="button">Vue d’ensemble ⤢</button></div></section>
-  <section class="community section" id="community"><div class="section-heading"><div><div class="eyebrow">LA COMMUNAUTÉ ECHOS</div><h2>Vos voyages. <em>Vos récits.</em></h2><p>Les plus belles découvertes sont celles que l'on partage.</p></div><button class="primary-btn" id="shareTop">＋ Partager une expérience</button></div><div class="community-layout"><aside class="community-aside"><div class="community-card"><div class="community-symbol">✳</div><h3>Chaque lieu mérite<br>son histoire.</h3><p>Ajoutez vos photos, racontez votre visite, donnez une note et échangez avec les autres passionnés du patrimoine tunisien.</p><button class="outline-btn" id="shareSide">Écrire un récit ↗</button></div><div class="community-note"><b>Respect & authenticité</b><p>Partagez vos propres photos et des commentaires respectueux. Les publications restent enregistrées sur cet appareil.</p></div></aside><div class="feed"><div class="feed-toolbar"><b>Le fil de la communauté</b><select id="feedSort"><option value="new">Plus récents</option><option value="top">Les mieux aimés</option></select></div><div id="postFeed"><div class="empty-feed">Les récits de la communauté apparaîtront ici.</div></div></div></div></section>
-  <section class="closing-banner"><div><div class="eyebrow">LE PATRIMOINE NOUS RASSEMBLE</div><h2>À vous de faire<br><em>vivre l'histoire.</em></h2></div><a href="#explore" class="round-link">Explorer<br>ECHOS <span>↗</span></a></section>
-</main>
-<footer class="footer"><a class="brand" href="#home"><span class="brand-mark">E</span><span>ECHOS<small>THE TUNISIAN HERITAGE</small></span></a><p>Un regard vivant sur le patrimoine des 24 gouvernorats de Tunisie.</p><div><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Images · Wikimedia Commons</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Carte · OpenStreetMap</a></div><small>© 2026 ECHOS · Projet étudiant</small></footer>
+  <!-- Barre supérieure avec logo SVG simple, navigation, onglet notifications et actions compte -->
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="ECHOS Accueil">
+      <svg class="echos-logo-mark" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.25" />
+        <path d="M10 27 V17 A10 10 0 0 1 30 17 V27" fill="none" stroke="#c18a4b" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M15 27 V18 A5 5 0 0 1 25 18 V27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="20" cy="23" r="2.2" fill="#c18a4b" />
+      </svg>
+      <span>ECHOS<small>THE TUNISIAN HERITAGE</small></span>
+    </a>
 
-<dialog id="authDialog" class="modal"><form id="authForm" class="modal-card"><button type="button" class="modal-close" data-close>×</button><div class="eyebrow">BIENVENUE SUR ECHOS</div><h2 id="authTitle">Ravi de vous revoir.</h2><p id="authIntro">Connectez-vous pour publier et interagir avec la communauté.</p><label>Nom d'utilisateur<input id="authName" required minlength="2" maxlength="28" placeholder="Ex. Amel"></label><label>Mot de passe<input id="authPassword" type="password" required minlength="4" placeholder="4 caractères minimum"></label><button class="primary-btn full-btn" id="authSubmit" type="submit">Se connecter</button><p class="switch-auth" id="authSwitch">Nouveau ici ? <button type="button" id="switchMode">Créer un compte</button></p><small class="demo-warning">Mode démonstration : compte stocké uniquement dans ce navigateur. Pas de serveur d'authentification.</small></form></dialog>
-<dialog id="postDialog" class="modal"><form id="postForm" class="modal-card" enctype="multipart/form-data"><button type="button" class="modal-close" data-close>×</button><div class="eyebrow">PARTAGER UN SOUVENIR</div><h2>Votre expérience compte.</h2><p>Racontez votre visite à la communauté ECHOS.</p><label>Monument<select id="postMonument" required><option value="">Choisir un monument</option></select></label><label>Votre récit<textarea id="postText" required maxlength="1200" rows="4" placeholder="Qu'avez-vous aimé ? Un conseil pour les visiteurs ?"></textarea></label><div class="form-row"><label>Votre note<select id="postRating"><option value="5">★★★★★ · Excellent</option><option value="4">★★★★☆ · Très bien</option><option value="3">★★★☆☆ · Bien</option><option value="2">★★☆☆☆ · Moyen</option><option value="1">★☆☆☆☆ · Décevant</option></select></label><label>Photo ou vidéo<input id="postMedia" type="file" accept="image/*,video/*"></label></div><div class="media-preview" id="mediaPreview">＋ Ajoutez une photo ou une courte vidéo (facultatif)</div><button class="primary-btn full-btn" type="submit">Publier mon expérience ↗</button><small class="demo-warning">Les médias et publications sont conservés localement sur cet appareil.</small></form></dialog>
-<dialog id="monumentDialog" class="modal monument-modal" aria-label="Fiche du monument"><div class="modal-card monument-detail-card"><button type="button" class="modal-close" data-close>×</button><div id="monumentDetail"></div></div></dialog>
-<dialog id="addMonumentDialog" class="modal"><form id="addMonumentForm" class="modal-card"><button type="button" class="modal-close" data-close>×</button><div class="eyebrow">ENRICHIR LE PATRIMOINE</div><h2>Ajouter un monument.</h2><p>Votre lieu sera enregistré dans ce navigateur et ajouté à la carte.</p><label>Nom du monument<input id="newMonumentName" required maxlength="90" placeholder="Ex. Fort de…"></label><div class="form-row"><label>Gouvernorat<select id="newMonumentGov" required></select></label><label>Ville<input id="newMonumentCity" required maxlength="60" placeholder="Ville"></label></div><label>Description<textarea id="newMonumentDescription" rows="3" required maxlength="700" placeholder="Quelques informations sur ce lieu…"></textarea></label><div class="form-row"><label>Latitude<input id="newMonumentLat" type="number" step="any" min="30" max="38" required placeholder="36.8"></label><label>Longitude<input id="newMonumentLon" type="number" step="any" min="7" max="12" required placeholder="10.1"></label></div><label>Photo du monument<input id="newMonumentPhoto" type="file" accept="image/*"></label><div class="media-preview" id="newMonumentPreview">La photo sera stockée dans les fichiers locaux du navigateur.</div><button class="primary-btn full-btn" type="submit">Enregistrer le monument ↗</button><small class="demo-warning">Enregistrement local sur cet appareil. Une base de données sera nécessaire pour partager les ajouts entre utilisateurs.</small></form></dialog>
-<dialog id="profileDialog" class="modal"><div class="modal-card"><button type="button" class="modal-close" data-close>×</button><div class="eyebrow">VOTRE ESPACE</div><h2 id="profileName">Mon compte</h2><p>Vos publications et interactions sont enregistrées sur cet appareil.</p><button class="outline-btn full-btn" id="logoutBtn">Se déconnecter</button></div></dialog>
-<div class="toast" id="toast" role="status"></div>
-<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js" defer></script>
-<script src="app.js" defer></script>
-</body></html>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a class="active" href="#home">Découvrir</a>
+      <a href="#explore">Monuments</a>
+      <a href="#community">Communauté</a>
+      <a href="#map">Carte</a>
+      <a href="#notifications" id="navNotificationsLink">
+        Notifications <span class="notif-badge hidden" id="navNotifBadge">0</span>
+      </a>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Changer le thème">☼</button>
+      <button class="login-btn" id="authOpen" type="button">Se connecter</button>
+      <button class="avatar hidden" id="profileBtn" type="button" title="Espace utilisateur">?</button>
+    </div>
+  </header>
+
+  <noscript>
+    <p style="padding:20px;text-align:center">ECHOS a besoin de JavaScript pour afficher le patrimoine tunisien.</p>
+  </noscript>
+
+  <main>
+    <!-- Section d'accueil (Hero) -->
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> UNE TERRE, MILLE HISTOIRES</div>
+        <h1>La Tunisie se<br><em>raconte ici.</em></h1>
+        <p>Des cités antiques aux villages de pierre, explorez les 24 gouvernorats et partagez les lieux qui vous ont marqué.</p>
+        <div class="hero-buttons">
+          <a class="primary-btn" href="#explore">Explorer le patrimoine <span>↗</span></a>
+          <a class="text-btn" href="#community">Rejoindre la communauté</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong id="govCount">0</strong><span>gouvernorats</span></div>
+          <div><strong id="monumentCount">0</strong><span>lieux à découvrir</span></div>
+          <div><strong id="postCount">0</strong><span>récits partagés</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art edge-line-box">
+        <div class="hero-photo" id="heroPhoto" role="group" aria-label="Photos du patrimoine tunisien">
+          <div class="hero-slides" id="heroSlides"></div>
+          <div class="hero-place" id="heroPlace" hidden></div>
+          <div class="hero-foot">
+            <div class="hero-dots" id="heroDots"></div>
+            <a class="hero-credit" id="heroCredit" href="#" target="_blank" rel="noopener" hidden></a>
+          </div>
+        </div>
+        <div class="photo-caption">
+          <span class="caption-dot"></span>
+          <div><b>Le patrimoine est vivant.</b><small>Il continue avec vos histoires.</small></div>
+          <span class="caption-arrow">↗</span>
+        </div>
+        <div class="hero-stamp">TUNISIA<br><b>36° 48′ N</b></div>
+      </div>
+    </section>
+
+    <!-- Bandeau d'accès rapide aux gouvernorats -->
+    <section class="discovery-strip">
+      <div><span class="strip-icon">✳</span><span>Explorez par région</span></div>
+      <div class="gov-chips" id="quickGovs"><span class="muted">Chargement des régions…</span></div>
+    </section>
+
+    <!-- Section des lieux les mieux notés -->
+    <section class="section best-section" id="bestPlaces">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">LES COUPS DE CŒUR</div>
+          <h2>Les mieux <em>notés.</em></h2>
+          <p>Les lieux les plus appréciés selon les notes de la communauté.</p>
+        </div>
+      </div>
+      <div class="best-grid" id="bestGrid"><div class="loading-card">Calcul des recommandations…</div></div>
+    </section>
+
+    <!-- Section d'exploration des monuments -->
+    <section class="section" id="explore">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">LE GUIDE DU PATRIMOINE</div>
+          <h2>Des lieux, des <em>histoires.</em></h2>
+          <p>Parcourez les monuments et sites remarquables de chaque gouvernorat.</p>
+        </div>
+        <div class="explore-controls">
+          <label class="search-box">⌕ <input id="searchInput" type="search" placeholder="Rechercher un lieu…"></label>
+          <select id="govFilter" aria-label="Filtrer par gouvernorat"><option value="all">Tous les gouvernorats</option></select>
+        </div>
+      </div>
+      <div class="region-nav" id="regionNav" aria-label="Navigation des gouvernorats"></div>
+      <div class="add-monument-row edge-line-box">
+        <div><b>Un lieu manque à la carte ?</b><span>Ajoutez un monument et épinglez-le directement sur la carte.</span></div>
+        <button class="outline-btn" id="addMonumentOpen" type="button">＋ Ajouter un monument</button>
+      </div>
+      <div class="monument-grid" id="monumentGrid"><div class="loading-card">Chargement des monuments…</div></div>
+      <button class="load-more" id="loadMore" type="button">Voir plus de monuments ↓</button>
+    </section>
+
+    <!-- Section carte interactive -->
+    <section class="map-section" id="map">
+      <div class="map-copy">
+        <div class="eyebrow">DU NORD AU SUD</div>
+        <h2>La Tunisie,<br><em>à portée de carte.</em></h2>
+        <p>Repérez les sites, préparez votre prochaine escapade et découvrez ce qui se trouve autour de vous.</p>
+        <a class="primary-btn" href="https://www.openstreetmap.org/#map=6/33.9/9.6" target="_blank" rel="noopener">Ouvrir la carte complète ↗</a>
+      </div>
+      <div class="map-frame edge-line-box">
+        <div id="mapCanvas" role="application" aria-label="Carte interactive de Tunisie"></div>
+        <div class="map-label"><span>⌖</span> TUNISIA · HERITAGE MAP</div>
+        <button class="map-reset" id="mapReset" type="button">Vue d’ensemble ⤢</button>
+      </div>
+    </section>
+
+    <!-- Section communauté et fil de publications -->
+    <section class="community section" id="community">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">LA COMMUNAUTÉ ECHOS</div>
+          <h2>Vos voyages. <em>Vos récits.</em></h2>
+          <p>Les plus belles découvertes sont celles que l'on partage.</p>
+        </div>
+        <button class="primary-btn" id="shareTop" type="button">＋ Partager une expérience</button>
+      </div>
+
+      <div class="community-layout">
+        <aside class="community-aside">
+          <div class="community-card edge-line-box">
+            <div class="community-symbol">✳</div>
+            <h3>Chaque lieu mérite<br>son histoire.</h3>
+            <p>Ajoutez vos photos, racontez votre visite, donnez une note et échangez avec les autres passionnés du patrimoine tunisien.</p>
+            <button class="outline-btn" id="shareSide" type="button">Écrire un récit ↗</button>
+          </div>
+          <div class="community-note">
+            <b>Respect & authenticité</b>
+            <p>Seul l'auteur d'une publication ou un administrateur peut la supprimer. Les publications restent enregistrées sur cet appareil.</p>
+          </div>
+        </aside>
+
+        <div class="feed">
+          <div class="feed-toolbar">
+            <b>Le fil de la communauté</b>
+            <select id="feedSort" aria-label="Trier le fil">
+              <option value="new">Plus récents</option>
+              <option value="top">Les mieux aimés</option>
+            </select>
+          </div>
+          <div id="postFeed"><div class="empty-feed">Les récits de la communauté apparaîtront ici.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section dédiée : Espace Utilisateur et Notifications -->
+    <section class="section account-notif-section" id="notifications">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">PROFIL, MODÉRATION & ALERTES</div>
+          <h2>Espace membre &amp; <em>notifications.</em></h2>
+          <p>Gérez votre profil et consultez vos notifications en temps réel.</p>
+        </div>
+      </div>
+
+      <div class="account-notif-grid">
+        <!-- Carte Profil Utilisateur -->
+        <div class="panel-card edge-line-box" id="userSectionPanel">
+          <div class="panel-header">
+            <h3>Profil utilisateur</h3>
+            <span class="role-pill" id="userRoleBadge">Visiteur</span>
+          </div>
+
+          <div class="user-profile-summary" id="userProfileSummary">
+            <img id="userPfpPreview" class="user-pfp" alt="Photo de profil de l'utilisateur">
+            <div class="user-meta-info">
+              <strong id="userDisplayName">Non connecté</strong>
+              <span id="userDisplayAddress">Adresse non renseignée</span>
+              <small id="userDisplayStats">0 publication</small>
+            </div>
+          </div>
+
+          <!-- Formulaire de mise à jour du profil (nom, adresse, photo de profil) -->
+          <form id="profileUpdateForm" class="stacked-form">
+            <label>
+              Nom affiché
+              <input id="profileNameInput" type="text" maxlength="40" placeholder="Votre nom ou pseudonyme">
+            </label>
+            <label>
+              Adresse
+              <input id="profileAddressInput" type="text" maxlength="120" placeholder="Ville, quartier ou adresse">
+            </label>
+            <label>
+              Photo de profil (fichier image)
+              <input id="profilePfpInput" type="file" accept="image/*">
+            </label>
+            <div class="inline-actions">
+              <button class="primary-btn" type="submit">Enregistrer le profil</button>
+              <button class="secondary-btn" id="openAuthFromPanel" type="button">Connexion / Compte</button>
+            </div>
+          </form>
+
+
+        </div>
+
+        <!-- Carte Onglet Notifications & Diffusion Admin -->
+        <div class="panel-card edge-line-box" id="notificationsPanel">
+          <div class="notif-tabs-bar" role="tablist" aria-label="Onglets de notifications">
+            <button type="button" class="notif-tab active" data-notif-tab="all" role="tab" aria-selected="true">
+              Toutes <span class="notif-badge hidden" id="notifAllBadge">0</span>
+            </button>
+            <button type="button" class="notif-tab" data-notif-tab="activity" role="tab" aria-selected="false">
+              J'aime &amp; Commentaires
+            </button>
+            <button type="button" class="notif-tab" data-notif-tab="broadcast" role="tab" aria-selected="false">
+              Annonces Admin
+            </button>
+            <button type="button" class="secondary-btn notif-mark-read-btn" id="markNotifsReadBtn">
+              Tout marquer lu
+            </button>
+          </div>
+
+          <div class="notifications-list" id="notificationsList">
+            <div class="empty-feed">Aucune notification pour le moment.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-banner edge-line-box">
+      <div>
+        <div class="eyebrow">LE PATRIMOINE NOUS RASSEMBLE</div>
+        <h2>À vous de faire<br><em>vivre l'histoire.</em></h2>
+      </div>
+      <a href="#explore" class="round-link">Explorer<br>ECHOS <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#home">
+      <svg class="echos-logo-mark" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.3" />
+        <path d="M10 27 V17 A10 10 0 0 1 30 17 V27" fill="none" stroke="#e5c18e" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M15 27 V18 A5 5 0 0 1 25 18 V27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="20" cy="23" r="2.2" fill="#e5c18e" />
+      </svg>
+      <span>ECHOS<small>THE TUNISIAN HERITAGE</small></span>
+    </a>
+    <p>Un regard vivant sur le patrimoine des 24 gouvernorats de Tunisie.</p>
+    <div>
+      <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Images · Wikimedia Commons</a>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Carte · OpenStreetMap</a>
+    </div>
+    <small>© 2026 ECHOS · Projet étudiant</small>
+  </footer>
+
+  <!-- Modales -->
+  <dialog id="authDialog" class="modal">
+    <form id="authForm" class="modal-card">
+      <button type="button" class="modal-close" data-close>×</button>
+      <div class="eyebrow">BIENVENUE SUR ECHOS</div>
+      <h2 id="authTitle">Ravi de vous revoir.</h2>
+      <p id="authIntro">Connectez-vous pour publier et interagir avec la communauté.</p>
+      <label>Nom d'utilisateur<input id="authName" required minlength="2" maxlength="28" placeholder="Ex. Amel"></label>
+      <label>Mot de passe<input id="authPassword" type="password" required minlength="4" placeholder="4 caractères minimum"></label>
+      <button class="primary-btn full-btn" id="authSubmit" type="submit">Se connecter</button>
+      <p class="switch-auth" id="authSwitch">Nouveau ici ? <button type="button" id="switchMode">Créer un compte</button></p>
+      <small class="demo-warning">Mode démonstration : compte stocké uniquement dans ce navigateur.</small>
+    </form>
+  </dialog>
+
+  <dialog id="postDialog" class="modal">
+    <form id="postForm" class="modal-card" enctype="multipart/form-data">
+      <button type="button" class="modal-close" data-close>×</button>
+      <div class="eyebrow">PARTAGER UN SOUVENIR</div>
+      <h2>Votre expérience compte.</h2>
+      <p>Racontez votre visite à la communauté ECHOS.</p>
+      <label>Monument<select id="postMonument" required><option value="">Choisir un monument</option></select></label>
+      <label>Votre récit<textarea id="postText" required maxlength="1200" rows="4" placeholder="Qu'avez-vous aimé ? Un conseil pour les visiteurs ?"></textarea></label>
+      <div class="form-row">
+        <label>Votre note
+          <select id="postRating">
+            <option value="5">★★★★★ · Excellent</option>
+            <option value="4">★★★★☆ · Très bien</option>
+            <option value="3">★★★☆☆ · Bien</option>
+            <option value="2">★★☆☆☆ · Moyen</option>
+            <option value="1">★☆☆☆☆ · Décevant</option>
+          </select>
+        </label>
+        <label>Photo ou vidéo<input id="postMedia" type="file" accept="image/*,video/*"></label>
+      </div>
+      <div class="media-preview" id="mediaPreview">＋ Ajoutez une photo ou une courte vidéo (facultatif)</div>
+      <button class="primary-btn full-btn" type="submit">Publier mon expérience ↗</button>
+      <small class="demo-warning">Les médias et publications sont conservés localement sur cet appareil.</small>
+    </form>
+  </dialog>
+
+  <dialog id="monumentDialog" class="modal monument-modal" aria-label="Fiche du monument">
+    <div class="modal-card monument-detail-card">
+      <button type="button" class="modal-close" data-close>×</button>
+      <div id="monumentDetail"></div>
+    </div>
+  </dialog>
+
+  <!-- Modale d'ajout d'un monument : épinglage direct sur carte sans saisie manuelle des coordonnées -->
+  <dialog id="addMonumentDialog" class="modal">
+    <form id="addMonumentForm" class="modal-card">
+      <button type="button" class="modal-close" data-close>×</button>
+      <div class="eyebrow">ENRICHIR LE PATRIMOINE</div>
+      <h2>Ajouter un monument.</h2>
+      <p>Cliquez sur la carte pour épingler l'emplacement exact du monument.</p>
+
+      <label>Nom du monument<input id="newMonumentName" required maxlength="90" placeholder="Ex. Fort de…"></label>
+
+      <div class="form-row">
+        <label>Gouvernorat<select id="newMonumentGov" required></select></label>
+        <label>Ville<input id="newMonumentCity" required maxlength="60" placeholder="Ville"></label>
+      </div>
+
+      <label>Description<textarea id="newMonumentDescription" rows="3" required maxlength="700" placeholder="Quelques informations sur ce lieu…"></textarea></label>
+
+      <!-- Sélecteur d'emplacement sur carte : l'utilisateur épingle le lieu au lieu de saisir les coordonnées -->
+      <div class="picker-field">
+        <span class="picker-label">Emplacement sur la carte (cliquez ou déplacez l'épingle)</span>
+        <div class="picker-map-wrap edge-line-box">
+          <div id="newMonumentMapPicker" role="application" aria-label="Choisir l'emplacement du monument sur la carte"></div>
+          <div class="picker-coords-badge" id="newMonumentCoordsText">Cliquez sur la carte pour placer l'épingle</div>
+        </div>
+        <!-- Coordonnées enregistrées automatiquement lors du clic sur la carte -->
+        <input id="newMonumentLat" type="hidden" required>
+        <input id="newMonumentLon" type="hidden" required>
+      </div>
+
+      <label>Photo du monument<input id="newMonumentPhoto" type="file" accept="image/*"></label>
+      <div class="media-preview" id="newMonumentPreview">La photo sera stockée dans les fichiers locaux du navigateur.</div>
+
+      <button class="primary-btn full-btn" type="submit">Enregistrer le monument ↗</button>
+      <small class="demo-warning">Enregistrement local sur cet appareil.</small>
+    </form>
+  </dialog>
+
+  <dialog id="profileDialog" class="modal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close>×</button>
+      <div class="eyebrow">VOTRE ESPACE</div>
+      <h2 id="profileName">Mon compte</h2>
+      <p id="profileModalAddress">Adresse non renseignée</p>
+      <div class="inline-actions">
+        <button class="primary-btn" id="profileSettingsOpen" type="button">Paramètres du profil</button>
+        <button class="danger-btn" id="logoutBtn" type="button">Se déconnecter</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="profileSettingsDialog" class="modal">
+    <form class="modal-card stacked-form" id="profileSettingsForm">
+      <button type="button" class="modal-close" data-close aria-label="Fermer">×</button>
+      <div class="eyebrow">VOTRE COMPTE</div>
+      <h2>Paramètres du profil</h2>
+      <label>Nom d’utilisateur<input id="settingsUsername" type="text" maxlength="40" required autocomplete="username"></label>
+      <label>Mot de passe actuel<input id="settingsCurrentPassword" type="password" required autocomplete="current-password"></label>
+      <label>Nouveau mot de passe <small>(laisser vide pour ne pas le modifier)</small><input id="settingsNewPassword" type="password" minlength="4" autocomplete="new-password"></label>
+      <label>Confirmer le nouveau mot de passe<input id="settingsConfirmPassword" type="password" minlength="4" autocomplete="new-password"></label>
+      <div class="inline-actions"><button class="primary-btn" type="submit">Enregistrer les paramètres</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

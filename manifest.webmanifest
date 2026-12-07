@@ -6,8 +6,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ed",
-  "theme_color": "#172b2b",
+  "background_color": "#f1f6ff",
+  "theme_color": "#174ea6",
   "categories": [
     "travel",
     "education"
